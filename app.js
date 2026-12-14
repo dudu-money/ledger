@@ -1764,7 +1764,9 @@ function classifyCard(raw, ym){
     const card=e.card||"未填卡片", cfg=cardCfg(card);
     let myAmt=e.amount, who=e.payer||"";
     const pm=paidMap(e);
-    if(pm){ myAmt=Object.entries(pm).filter(([n])=>isMe(n)).reduce((t,[,v])=>t+v,0); who=Object.keys(pm).join("、"); }
+    // paid 存的是整筆消費每人付多少；分期每一期（和手續費）只照比例算這期的部分
+    if(pm){ const all=Object.values(pm).reduce((t,v)=>t+(Number(v)||0),0), mine=Object.entries(pm).filter(([n])=>isMe(n)).reduce((t,[,v])=>t+(Number(v)||0),0);
+      myAmt = all>0 ? Math.round(e.amount*mine/all) : 0; who=Object.keys(pm).join("、"); }
     else if(!isMe(e.payer)) myAmt=0;
     if(myAmt<e.amount) other.push({...e, amount:e.amount-myAmt, who: pm ? Object.keys(pm).filter(n=>!isMe(n)).join("、") : who});
     if(myAmt<=0) return;
